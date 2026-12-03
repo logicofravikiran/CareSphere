@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Design tokens (RGB triplets so Tailwind alpha modifiers work)       */
+/* ------------------------------------------------------------------ */
+:root {
+  --c-bg: 241 245 249;          /* #F1F5F9 */
+  --c-surface: 255 255 255;
+  --c-elevated: 248 250 252;    /* subtle inner blocks */
+  --c-line: 226 232 240;
+  --c-ink: 30 41 59;            /* #1E293B */
+  --c-muted: 100 116 139;       /* #64748B */
+  --c-brand: 15 118 110;        /* #0F766E */
+  --c-brand-fg: 255 255 255;
+  --c-brand-soft: 204 251 241;  /* #CCFBF1 */
+  --c-brand-text: 17 94 89;     /* #115E59 */
+  color-scheme: light;
+}
+
+.dark {
+  --c-bg: 11 18 32;
+  --c-surface: 17 27 46;
+  --c-elevated: 22 34 56;
+  --c-line: 37 51 77;
+  --c-ink: 229 234 242;
+  --c-muted: 148 163 184;
+  --c-brand: 20 184 166;
+  --c-brand-fg: 4 32 29;
+  --c-brand-soft: 19 78 74;
+  --c-brand-text: 94 234 212;
+  color-scheme: dark;
+}
+
+@layer base {
+  * { @apply border-line; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-bg font-sans text-ink antialiased; }
+  h1, h2, h3, h4 { @apply font-semibold tracking-tight; }
+  :focus-visible { outline: 2px solid rgb(var(--c-brand)); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgb(var(--c-brand) / 0.25); }
+  /* Native date/time pickers follow the theme */
+  input, select, textarea { color-scheme: inherit; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-surface shadow-card; }
+  .card-hover { @apply transition-all duration-150 hover:-translate-y-px hover:border-brand/40 hover:shadow-pop; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-brand text-brand-fg hover:bg-brand/90; }
+  .btn-secondary { @apply border border-line bg-surface text-ink hover:bg-elevated; }
+  .btn-ghost { @apply text-muted hover:bg-elevated hover:text-ink; }
+  .btn-danger { @apply bg-rose-600 text-white hover:bg-rose-700; }
+  .btn-danger-soft { @apply border border-rose-300/60 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20; }
+  .btn-sm { @apply gap-1.5 px-2.5 py-1.5 text-xs; }
+  .btn-icon { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-ink; }
+
+  .input { @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted; }
+  .input-error { @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/25; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset; }
+
+  .link { @apply font-medium text-brand-text hover:underline; }
+  .section-title { @apply text-sm font-semibold text-ink; }
+  .eyebrow { @apply text-xs font-medium uppercase tracking-wide text-muted; }
+}
+
+/* Smooth theme change (applied briefly by ThemeContext only while toggling) */
+html.theme-transition, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, fill .25s ease, stroke .25s ease !important;
+}
+
+/* Sidebar / overlay animations (small and purposeful) */
+@keyframes slide-in-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { transform: translateY(6px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.anim-drawer { animation: slide-in-right .18s ease-out; }
+.anim-fade { animation: fade-in .15s ease-out; }
+.anim-pop { animation: pop-in .15s ease-out; }
+@keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+.skeleton { background: linear-gradient(90deg, rgb(var(--c-elevated)) 25%, rgb(var(--c-line)) 37%, rgb(var(--c-elevated)) 63%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .anim-drawer, .anim-pop, .anim-fade, .skeleton { animation: none; } }
+
+/* Thin scrollbars */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line)) transparent; }
+
+/* ------------------------------------------------------------------ */
+/* FullCalendar theming                                               */
+/* ------------------------------------------------------------------ */
+.fc {
+  --fc-border-color: rgb(var(--c-line));
+  --fc-page-bg-color: rgb(var(--c-surface));
+  --fc-neutral-bg-color: rgb(var(--c-elevated));
+  --fc-neutral-text-color: rgb(var(--c-muted));
+  --fc-today-bg-color: rgb(var(--c-brand) / 0.08);
+  --fc-now-indicator-color: #f43f5e;
+  --fc-button-bg-color: rgb(var(--c-surface));
+  --fc-button-border-color: rgb(var(--c-line));
+  --fc-button-text-color: rgb(var(--c-ink));
+  --fc-button-hover-bg-color: rgb(var(--c-elevated));
+  --fc-button-hover-border-color: rgb(var(--c-line));
+  --fc-button-active-bg-color: rgb(var(--c-brand));
+  --fc-button-active-border-color: rgb(var(--c-brand));
+  --fc-event-border-color: transparent;
+  font-size: 0.8125rem;
+}
+.fc .fc-button { @apply rounded-lg px-3 py-1.5 text-xs font-medium capitalize shadow-none; }
+.fc .fc-button-primary:not(:disabled).fc-button-active, .fc .fc-button-primary:not(:disabled):active { color: rgb(var(--c-brand-fg)); }
+.fc .fc-button-primary:focus { box-shadow: 0 0 0 2px rgb(var(--c-brand) / .3); }
+.fc .fc-toolbar-title { @apply text-base font-semibold text-ink; }
+.fc .fc-col-header-cell-cushion, .fc .fc-daygrid-day-number, .fc .fc-timegrid-slot-label-cushion { @apply text-ink no-underline; }
+.fc .fc-event { @apply cursor-pointer rounded-md px-1 text-[11px] font-medium; }
+.fc .fc-event.status-Scheduled { background: rgb(var(--c-brand)); color: rgb(var(--c-brand-fg)); }
+.fc .fc-event.status-Completed { background: #059669; color: #fff; }
+.fc .fc-event.status-Cancelled { background: #64748b; color: #fff; text-decoration: line-through; opacity: .75; }
+.fc .fc-event.status-No_show { background: #d97706; color: #fff; }
+.dark .fc .fc-event.status-Completed { background: #10b981; color: #04201d; }
+.dark .fc .fc-event.status-No_show { background: #f59e0b; color: #1c1100; }
+.fc .fc-popover { @apply border-line bg-surface; }
+.fc .fc-popover-header { background: rgb(var(--c-elevated)); }
+@media (max-width: 640px) {
+  .fc .fc-toolbar { flex-direction: column; gap: .5rem; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Print: only the .print-area is shown, on a clean white sheet        */
+/* ------------------------------------------------------------------ */
+.paper {
+  --c-surface: 255 255 255; --c-elevated: 248 250 252; --c-line: 203 213 225;
+  --c-ink: 15 23 42; --c-muted: 71 85 105; --c-brand: 15 118 110; --c-brand-text: 17 94 89;
+  --c-brand-soft: 204 251 241; --c-brand-fg: 255 255 255;
+  background: #fff; color: #0f172a; color-scheme: light;
+}
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .print-area, .print-area * { visibility: visible !important; }
+  .print-area { position: absolute !important; left: 0; top: 0; width: 100% !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+  .no-print { display: none !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Semantic tones (badges, icon tiles, alerts) — tuned for both themes */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .tone-success { @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/25; }
+  .tone-danger { @apply bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-400/10 dark:text-rose-300 dark:ring-rose-400/25; }
+  .tone-warning { @apply bg-amber-50 text-amber-800 ring-amber-600/25 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/25; }
+  .tone-info { @apply bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/25; }
+  .tone-violet { @apply bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-400/10 dark:text-violet-300 dark:ring-violet-400/25; }
+  .tone-neutral { @apply bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-400/10 dark:text-slate-300 dark:ring-slate-400/25; }
+  .tone-brand { @apply bg-brand-soft text-brand-text ring-brand/25 dark:bg-brand/15; }
+}
