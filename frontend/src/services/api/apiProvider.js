@@ -93,8 +93,17 @@ const fromApi = (collection, row) => {
   return row;
 };
 // const fromApi = (_collection,row) => row;
-const toApi = (_collection, row) => row;
+const toApi = (collection, row) => {
+  if (collection === "departments") {
+    return {
+      ...row,
+      is_active:
+        row.is_active === true || row.is_active === "Y" ? "Y" : "N",
+    };
+  }
 
+  return row;
+};
 const unwrapList = (data) =>
   Array.isArray(data) ? data : (data?.content ?? data?.items ?? []);
 const notReady = (what) => {

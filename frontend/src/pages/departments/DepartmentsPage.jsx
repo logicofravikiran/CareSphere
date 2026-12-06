@@ -57,7 +57,21 @@ function DepartmentDrawer({ dept, onClose }) {
     .filter((d) => !blocked.has(d.department_id))
     .map((d) => ({ value: d.department_id, label: d.department_name }));
   const save = async (v) => {
-    const r = await actions.departments.save(v, dept?.department_id ?? null);
+    const payload = {
+  ...v,
+  parent_department_id: v.parent_department_id === "" 
+    ? null 
+    : Number(v.parent_department_id),
+  is_active: v.is_active ? "Y" : "N"
+};
+    
+    console.log("Department payload before API:", payload);
+
+
+    const r = await actions.departments.save(
+      payload,
+      dept?.department_id ?? null,
+    );
     form.markClean();
     toast.success(`${r.department_name} was ${dept ? "updated" : "added"}.`);
     onClose();
